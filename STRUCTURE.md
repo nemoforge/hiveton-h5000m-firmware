@@ -1,13 +1,17 @@
 # Firmware Architecture, Security, Data Flow and Privacy Transparency
 
+**Copyright holder:** DINH DUC LOC  
+**Developer / Maintainer:** [nemoforge](https://github.com/nemoforge)  
+**Copyright:** © 2025–2026 DINH DUC LOC. All rights reserved for independently owned proprietary first-party components only. Third-party licenses and previously granted rights remain unaffected.
+
 **Authoritative Baseline:** `Hiveton H5000M Custom Rust Firmware — R13.2.3-final Community Edition` (`1.0.0-r13.2.3-final`)  
 **Accepted Firmware Source Commit:** `d8573f4b1ddca9183f7841887a82a33d63944260` (Git tag `v1.0.0-r13.2.3-final`)  
 **Base Platform:** ImmortalWrt `v25.12.2` (`4fc16f2985a358bd43bb522e43f05395fcbd6ed5`) · Linux `6.12.103` (`aarch64_cortex-a53`)  
 **Packaged Release Artifacts Inspected:**
-- Sysupgrade: `dist/r13.2.3-final-custom-firmware/immortalwrt-25.12.2-mediatek-filogic-hiveton_h5000m-squashfs-sysupgrade.bin` (`21,955,398 B`, SHA-256 `02741762496e8677f4d12fb7be05517b6b115e0da545d1022d907de86966ea63`)
-- RAMBoot FIT: `dist/r13.2.3-final-ramboot-initramfs/immortalwrt-25.12.2-mediatek-filogic-hiveton_h5000m-initramfs-rust-ui.bin` (`50,128,264 B`, SHA-256 `6ae86da700639967aa8b30cd1b75df7abc36052476c919b850a5755418b058d0`)
+- Sysupgrade: `immortalwrt-25.12.2-mediatek-filogic-hiveton_h5000m-squashfs-sysupgrade.bin` (`21,955,398 B`, SHA-256 `02741762496e8677f4d12fb7be05517b6b115e0da545d1022d907de86966ea63`)
+- RAMBoot FIT: `immortalwrt-25.12.2-mediatek-filogic-hiveton_h5000m-initramfs-rust-ui.bin` (`50,128,264 B`, SHA-256 `6ae86da700639967aa8b30cd1b75df7abc36052476c919b850a5755418b058d0`)
 
-> **Scope & Honesty Statement:** Every technical and privacy statement in this document is grounded in direct inspection of the accepted source tree (`d8573f4`), the exact unpacked SquashFS and RAMBoot CPIO images above, the 227-APK manifest, the 422-component CycloneDX SBOM, and documented live validation on `H5000M-A` (Report 102 / `DEC-085`, Gate C Pilot authorization `DEC-086`). Where runtime observation has not been performed (for example, full packet capture on a live WAN uplink), that boundary is stated explicitly.
+> **Scope & Honesty Statement:** The project’s technical and privacy findings are reported on the basis of inspection of the accepted source tree (`d8573f4`), the exact unpacked SquashFS and RAMBoot CPIO images above, the 227-APK manifest, the 422-component CycloneDX SBOM, and documented live validation on the test unit and controlled pilot authorization. Where runtime observation has not been performed (for example, full packet capture on a live WAN uplink), that boundary is stated explicitly.
 
 ---
 
@@ -15,7 +19,9 @@
 
 The firmware replaces LuCI, `uhttpd`, and proprietary `HiGoROS` daemons with a privilege-separated Rust control plane and an offline React 19 SPA running on top of standard ImmortalWrt `v25.12.2` core services (`procd`, `ubus`, `uci`, `netifd`, `firewall4`, `dnsmasq-full`, `odhcpd`, `wpad-openssl`, `logd`, `sysntpd`, `rpcd`).
 
-### 1.1 Subsystem Mapping (Verified Source & Packaged Paths)
+### 1.1 Subsystem Mapping (Inspected Source & Packaged Paths)
+
+Source paths below identify implementation components in the inspected development tree; proprietary first-party source is not included in the public distribution. Packaged paths refer to the router filesystem.
 
 | Subsystem | Source Path(s) | Packaged Router Artifact(s) | Role |
 |---|---|---|---|
@@ -108,7 +114,7 @@ flowchart LR
     R -->|"Standard OS (default enabled)"| NTP["NTP Pool (sysntpd UDP/123): time.apple.com, time1.google.com, time.cloudflare.com, pool.ntp.org"]
     R -->|"Failover active (default enabled, configurable)"| PROBE["ICMP Health Probes: 1.1.1.1, 8.8.8.8"]
     R -->|"Optional (OFF by default, Admin opt-in)"| OPT["User-Configured Services: DoH (https-dns-proxy), DDNS (Cloudflare/DuckDNS/Custom), SMS Webhook, WireGuard Peer, eSIM SM-DP+"]
-    R -.->|"ZERO traffic (verified absent)"| DEV["Developer / Analytics / Ad / Auto-Update Servers (NONE)"]
+    R -.->|"No developer endpoint identified"| DEV["Developer / Analytics / Ad / Auto-Update Servers (NONE)"]
 ```
 
 #### Diagram 6 — SIM & eSIM Communication Boundaries
@@ -126,7 +132,7 @@ flowchart LR
 
 ## 2. Complete Data Inventory & Privacy Matrix
 
-No actual private identifiers, credentials, or keys are published. All operational data is processed locally for router administration and network forwarding; **none is transmitted to the firmware author**.
+No actual private identifiers, credentials, or keys are published. The architecture processes router administration data locally and forwards normal network traffic. No developer-directed collection or transmission was identified within the inspected scope; standard and optional external communications are described in Section 4.
 
 | # | Data Category | Source | Purpose | Responsible Component | Local Storage | Retention | Access Permissions | Sensitive / PII? | Leaves Router? | External Destination (if any) | User Control & Deletion |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -203,17 +209,17 @@ Direct forensic inspection of the accepted source baseline (`d8573f4`) **and** t
 
 | Intended Privacy Property | Status | Verification Basis |
 |---|---|---|
-| Local Web UI (`/usr/share/h5000m-ui/`) | **VERIFIED** | `35/35` static files verified in SquashFS & live `H5000M-A` (Report 102) |
-| Local Authentication (Argon2id `auth.json`) | **VERIFIED** | Inspected `auth.rs` & live login/RBAC tests on `H5000M-A` |
+| Local Web UI (`/usr/share/h5000m-ui/`) | **VERIFIED** | `35/35` static files verified in SquashFS & live test-unit operation |
+| Local Authentication (Argon2id `auth.json`) | **VERIFIED** | Inspected `auth.rs` & live login/RBAC tests on the test unit |
 | Local Configuration Management (UCI + 60s txn) | **VERIFIED** | Inspected `txn.rs`, `uci.rs`, `ipc_server.rs` & live tests |
-| Local Hardware Management (Thermal, eMMC, Wi-Fi, Modem) | **VERIFIED** | Inspected `h5000m-hal` & live `H5000M-A` telemetry |
+| Local Hardware Management (Thermal, eMMC, Wi-Fi, Modem) | **VERIFIED** | Inspected `h5000m-hal` & live test-unit telemetry |
 | Local Diagnostic Processing | **VERIFIED** | Inspected `ipc_server.rs` (`run_net_diag`); no external upload |
 | No Required Developer Cloud Account | **VERIFIED** | Zero cloud auth code or remote account endpoints in source/binary |
 | No External CDN Dependency | **VERIFIED** | `verify-firmware-offline.sh` Gate 5 + full SquashFS UI URL scan |
 | No Mandatory Analytics Service | **VERIFIED** | Full source, 227-APK manifest, and packaged binary URL scan |
 | No Mandatory Developer Telemetry | **VERIFIED** | Full source, binary string scan, and `/etc/rc.d/S*` audit |
 | No Hidden Advertising | **VERIFIED** | Zero ad libraries or third-party scripts in `frontend/package-lock.json` & bundle |
-| No Developer-Controlled Surveillance Mechanism | **VERIFIED** | Within inspected source (`d8573f4`), 227 APKs, and packaged images |
+| No Developer-Controlled Surveillance Mechanism | **None identified within inspected scope** | Within inspected source (`d8573f4`), 227 APKs, and packaged images |
 
 ---
 
@@ -235,12 +241,12 @@ Targeted inspection of `d8573f4` source and packaged `R13.2.3-final` images veri
 
 ## 7. Source-to-Binary Transparency & Runtime Verification Boundaries
 
-- **Provenance Chain:** Frozen Git tag `v1.0.0-r13.2.3-final` (`d8573f4`) -> `dist/r13.2.3-final-custom-firmware/build-provenance.json` (`git_dirty: false`) -> `227/227` SHA-256-pinned APKs (`immortalwrt-25.12.2-mediatek-filogic-hiveton_h5000m.manifest`) -> `422/422` licensed components (`sbom-cyclonedx.json`) -> verified byte-identical Sysupgrade (`02741762...`, Ed25519 + `ucert` VALID) & RAMBoot FIT (`6ae86da7...`, Ed25519 VALID).
+- **Provenance Chain:** Frozen Git tag `v1.0.0-r13.2.3-final` (`d8573f4`) -> `build-provenance.json` (`git_dirty: false`) -> `227/227` SHA-256-pinned APKs (`immortalwrt-25.12.2-mediatek-filogic-hiveton_h5000m.manifest`) -> `422/422` licensed components (`sbom-cyclonedx.json`) -> verified byte-identical Sysupgrade (`02741762...`, Ed25519 + `ucert` VALID) & RAMBoot FIT (`6ae86da7...`, Ed25519 VALID).
 - **What HAS Been Verified at Runtime:**
-  - **Automated Live `H5000M-A` RAMBoot Evidence (`Report 102` / `DEC-085`):** `9/9` automated config/safety/USIM 2/non-RF checks PASS (`35/35` UI parity, `TCP 22` closed, `0` eMMC writes, `5/5` acceleration IDs, `USIM 2` eUICC + auto-restore to `USIM 1`, isolated Wi-Fi IP modes preserving `br-lan`, 160 MHz/DFS capability & negative-control validation).
+  - **Automated Live RAMBoot Evidence on the Test Unit:** `9/9` automated config/safety/USIM 2/non-RF checks PASS (`35/35` UI parity, `TCP 22` closed, `0` eMMC writes, `5/5` acceleration IDs, `USIM 2` eUICC + auto-restore to `USIM 1`, isolated Wi-Fi IP modes preserving `br-lan`, 160 MHz/DFS capability & negative-control validation).
   - **Owner-Confirmed Manual Live Wi-Fi Acceptance (Distinct from Automated Evidence):** The owner has separately confirmed manual **Wi-Fi RF, 160 MHz, and MLO PASS** during hands-on device operation. This manual acceptance is preserved and explicitly distinguished from automated scripted RF/DFS CAC/throughput regression (which has not yet been executed as an automated evidence suite).
   - **Offline Isolated & Browser Verification:** `bwrap` + `qemu-aarch64` packaged black-box tests (`8/8` PASS) and Playwright Chromium/Firefox UI regression (`0` console errors, `0` external network requests in Web UI).
-  - **Gate C Persistent Pilot (`Report 103` / `DEC-086`):** Authorized on `H5000M-A` only; post-flash automated verification script (`scripts/verify-persistent-pilot.py`) is ready.
+  - **Controlled Persistent Pilot:** Authorized on the test unit only; post-flash automated verification is pending.
 - **Explicit Runtime Observation Limitations (NOT Falsely Claimed):**
   - **Live WAN/5G Packet Capture (`tcpdump`/`pcap`) Remains Untested:** No live WAN/5G packet capture observing every outbound startup/idle packet on an Internet-connected `R13.2.3-final` router has been performed. All privacy and no-telemetry conclusions in this document are strictly limited to the actual inspected source (`d8573f4`), packaged `R13.2.3-final` SquashFS/RAMBoot images, 227-APK manifest, and documented test scope.
 
@@ -252,7 +258,7 @@ This firmware is designed solely for lawful router administration, LAN/WAN/5G/Wi
 
 Users are responsible for complying with all applicable laws in their jurisdiction, including data protection and privacy laws, telecommunications and radio-spectrum regulations (TX power, DFS, authorized channels/countries), intellectual property laws, and computer security laws. For users operating in **Vietnam**, relevant legal frameworks include (without limitation) the **Law on Cybersecurity**, **Law on Cyberinformation Security**, **Law on Telecommunications**, **Law on Radio Frequency** (and applicable MIC/BTTTT technical regulations such as QCVN 65 / Circular 08 on unlicensed 2.4/5 GHz radio parameters), **Law on Intellectual Property**, and applicable **Personal Data Protection** regulations (including Decree 13/2023/ND-CP and subsequent statutory enactments).
 
-**Disclaimer:** Technical transparency in this document is **not** a formal legal compliance opinion, regulatory certification (no FCC/CE/VN-MIC/SRRC certification is claimed), or guarantee of universal compliance across all jurisdictions.
+**Disclaimer:** References to legal frameworks are descriptive, not an assessment of current applicable law. Technical transparency in this document is **not** a formal legal compliance opinion, regulatory certification (no FCC/CE/VN-MIC/SRRC certification is claimed), or guarantee of universal compliance across all jurisdictions.
 
 ---
 
@@ -260,10 +266,10 @@ Users are responsible for complying with all applicable laws in their jurisdicti
 
 | Area | Verification Status | Evidence Reference | Relevant Source / Packaged Component | Inspection Method | Remaining Limitations |
 |---|---|---|---|---|---|
-| **Developer Telemetry** | **VERIFIED (None Found)** | Report 102, SquashFS/binary audit | `h5000m-{api,sysd,thermal-guard}`, `/usr/share/h5000m-ui/`, `227` APKs | Source grep, binary URL scan, APK manifest audit | No full live WAN `pcap` on `R13.2.3-final` |
+| **Developer Telemetry** | **VERIFIED (None Found)** | documented live validation, SquashFS/binary audit | `h5000m-{api,sysd,thermal-guard}`, `/usr/share/h5000m-ui/`, `227` APKs | Source grep, binary URL scan, APK manifest audit | No full live WAN `pcap` on `R13.2.3-final` |
 | **Advertising** | **VERIFIED (None Found)** | `frontend/package-lock.json`, SBOM | `/usr/share/h5000m-ui/` | Dependency & bundle URL scan | None within inspected bundle |
 | **Tracking / Fingerprinting** | **VERIFIED (None Found)** | Playwright audit, SquashFS UI scan | `frontend/src/`, `/usr/share/h5000m-ui/` | Source + bundle inspection | None within inspected bundle |
-| **Mandatory Cloud Accounts** | **VERIFIED (None)** | Report 102, `auth.rs` | `h5000m-api/src/auth.rs` | Source + live RAMBoot login | None |
+| **Mandatory Cloud Accounts** | **VERIFIED (None)** | documented live validation, `auth.rs` | `h5000m-api/src/auth.rs` | Source + live RAMBoot login | None |
 | **External CDN Usage** | **VERIFIED (Zero CDN)** | `verify-firmware-offline.sh` Gate 5 | `/usr/share/h5000m-ui/` | Automated gate + URL regex scan | None |
 | **Credential Transmission** | **VERIFIED (LAN HTTPS Only)** | `auth.rs`, `tls.rs`, `router.rs` | `h5000m-api` (`br-lan:443`) | Source + live TLS 1.3 verification | Self-signed cert relies on TOFU fingerprint check |
 | **Personal-Data Transmission** | **VERIFIED (User-Initiated / Standard OS Only)** | Section 2 & Section 4 | `netifd`, `dnsmasq`, `lpac`, `sms_webhook.rs`, `connectivity.rs` | Source + config audit | Carrier/ISP/DoH/VPN/DDNS receive normal service data when used |
@@ -271,8 +277,8 @@ Users are responsible for complying with all applicable laws in their jurisdicti
 | **Remote Administration** | **VERIFIED (LAN-Only Default)** | `main.rs`, `dropbear`, `firewall` | `h5000m-api`, `/etc/config/dropbear` | Source + packaged config + live `TCP 22` closed | Admin can manually enable LAN key-only SSH in persistent mode |
 | **Hidden Accounts** | **VERIFIED (None)** | Packaged `/etc/passwd`, `/etc/shadow` | SquashFS `etc/passwd`, `etc/shadow` | Direct unpacked rootfs inspection | None |
 | **Unauthorized Background Services** | **VERIFIED (None)** | Packaged `/etc/rc.d/S*`, `/etc/crontabs/` | `29` standard/project `S*` services, `0` crontabs | Direct unpacked rootfs inspection | Inactive `upnpd` default file notes `stun.miwifi.com` (`enabled=0`, `use_stun=0`) |
-| **Local Data Processing** | **VERIFIED** | Sections 1–2 | `h5000m-sysd`, `h5000m-hal`, `h5000m-api` | Source + live `H5000M-A` validation | None |
-| **Encryption** | **VERIFIED** | `tls.rs`, `auth.rs`, `firmware.rs` | TLS 1.3 (`ring`), Argon2id, AES-256-GCM backups, Ed25519/`ucert` | Source + `test_firmware_artifacts.py` + live TLS 1.3 | `cargo-audit` offline blocked (`RISK-028`) |
+| **Local Data Processing** | **VERIFIED** | Sections 1–2 | `h5000m-sysd`, `h5000m-hal`, `h5000m-api` | Source + live test-unit validation | None |
+| **Encryption** | **VERIFIED** | `tls.rs`, `auth.rs`, `firmware.rs` | TLS 1.3 (`ring`), Argon2id, AES-256-GCM backups, Ed25519/`ucert` | Source + `test_firmware_artifacts.py` + live TLS 1.3 | `cargo-audit` offline blocked  |
 | **Third-Party Communications** | **VERIFIED (Documented)** | Section 4 | `sysntpd`, `dnsmasq`, `https-dns-proxy`, `lpac`, `wireguard`, `RM520N-GL` | Source + packaged config + manifest audit | Live WAN `pcap` not yet captured on `R13.2.3-final` |
 | **Known Privacy / Compliance Limitations** | **DOCUMENTED** | Sections 3, 7, 8 | NTP pool defaults, failover `1.1.1.1`/`8.8.8.8` probes, carrier/ISP metadata, untested live WAN `pcap` | Forensic audit | User can reconfigure NTP/failover/DNS; live WAN `pcap` optional future check |
 
