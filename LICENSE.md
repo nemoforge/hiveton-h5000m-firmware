@@ -5,16 +5,17 @@
 > **Free to Use — Non-Commercial — Proprietary — All Rights Reserved**  
 > **Miễn Phí Sử Dụng — Phi Thương Mại — Độc Quyền — Bảo Lưu Mọi Quyền**
 >
-> **Important Legal Notice / Lưu Ý Pháp Lý Quan Trọng:** This document applies **only** to original, independently owned first-party components of the project. It does **not** override, restrict, or supersede any rights granted by upstream open-source or third-party licenses (see Section 7 and [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)). Before public distribution, the copyright holder must complete the legal holder placeholder in Section 1 and obtain qualified legal review for target jurisdictions.
+> **Important Legal Notice / Lưu Ý Pháp Lý Quan Trọng:** This document applies **only** to original, independently owned first-party components of the project. It does **not** override, restrict, or supersede any rights granted by upstream open-source or third-party licenses (see Section 7 and [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md)). The copyright holder is identified in Section 1. Qualified legal review and fulfillment of all applicable third-party redistribution obligations remain necessary before continuing public distribution. / Chủ sở hữu bản quyền được ghi tại Mục 1. Việc rà soát pháp lý chuyên môn và thực hiện đầy đủ các nghĩa vụ phân phối lại của bên thứ ba vẫn cần được hoàn tất trước khi tiếp tục phân phối công khai.
 
 ---
 
 ## 1. Copyright Notice & Ownership Scope / Thông Báo Bản Quyền & Phạm Vi Sở Hữu
 
-- **Copyright Holder / Chủ Sở Hữu Bản Quyền:** `[COPYRIGHT HOLDER LEGAL NAME — OWNER TO COMPLETE BEFORE PUBLIC DISTRIBUTION]` *(Git development identifier: `H5000M Firmware Project`)*
+- **Copyright Holder / Chủ Sở Hữu Bản Quyền:** DINH DUC LOC
+- **Developer Identity / Danh Tính Nhà Phát Triển:** `nemoforge` *(Git development identifier: `H5000M Firmware Project`)*
 - **Project Name / Tên Dự Án:** Hiveton H5000M Custom Rust Firmware *(descriptive hardware reference only; see Section 4)*
 - **Official Firmware Identity / Định Danh Firmware Chính Thức:** `R13.2.3-final Community Edition` (`1.0.0-r13.2.3-final`, source baseline commit `d8573f4b1ddca9183f7841887a82a33d63944260`, tag `v1.0.0-r13.2.3-final`)
-- **Copyright Years / Năm Bản Quyền:** `© 2025–2026 [COPYRIGHT HOLDER LEGAL NAME]. All Rights Reserved.`
+- **Copyright Years / Năm Bản Quyền:** `© 2025–2026 DINH DUC LOC. All Rights Reserved.`
 
 ### Ownership Classification / Phân Loại Quyền Sở Hữu
 
@@ -153,8 +154,8 @@ Quyền sử dụng các **thành phần độc quyền của Tác Giả** theo 
 
 - Enforceability of specific provisions (including reverse-engineering restrictions and liability limitations) varies by jurisdiction; if any provision is held unenforceable, the remaining provisions continue in full force.
 - **Pre-Publication Items Requiring Owner Action & Professional Legal Review:**
-  1. Replace the exact placeholder `[COPYRIGHT HOLDER LEGAL NAME — OWNER TO COMPLETE BEFORE PUBLIC DISTRIBUTION]` (and `[COPYRIGHT HOLDER LEGAL NAME]` in the `© 2025–2026` notice) in Section 1 with the confirmed legal copyright holder.
-  2. **Legacy Metadata & Prior Rights:** Local Git history has zero configured remote repositories (`git remote -v` empty) and a single local author identity, indicating no public repository distribution has occurred from this workstation. First-party `backend/Cargo.toml` (`license-file = "../LICENSE.md"`, `publish = false`), `openwrt-packages/*/Makefile` (`PKG_LICENSE:=LicenseRef-H5000M-Proprietary`), and `scripts/generate-sbom.py` are now aligned with this `LICENSE.md` for future releases; frozen `R13.2.3-final @ d8573f4` artifacts remain byte-for-byte untouched. If any copy was previously distributed privately under earlier `Apache-2.0 OR MIT` metadata, nothing in this document retroactively revokes any rights validly granted to such prior recipients.
+  1. The copyright holder is identified in Section 1 as DINH DUC LOC (developer identity: `nemoforge`). The copyright holder should confirm the exact legal spelling, ownership and authority to license the independently owned first-party components, and obtain qualified legal review. / Chủ sở hữu bản quyền được ghi tại Mục 1 là DINH DUC LOC (danh tính nhà phát triển: `nemoforge`). Chủ sở hữu cần xác nhận cách ghi tên pháp lý, quyền sở hữu và thẩm quyền cấp phép đối với các thành phần tự phát triển độc lập, đồng thời thực hiện rà soát pháp lý chuyên môn.
+  2. **Legacy Metadata & Prior Rights:** Local Git configuration and author history alone do not establish whether earlier copies were distributed or licensed to other parties. First-party `backend/Cargo.toml` (`license-file = "../LICENSE.md"`, `publish = false`), `openwrt-packages/*/Makefile` (`PKG_LICENSE:=LicenseRef-H5000M-Proprietary`), and `scripts/generate-sbom.py` are now aligned with this `LICENSE.md` for future releases; frozen `R13.2.3-final @ d8573f4` artifacts remain byte-for-byte untouched. Nothing in this document retroactively revokes any rights validly granted under earlier `Apache-2.0 OR MIT` metadata or any other applicable prior license, whether a copy was distributed publicly or privately.
   3. **Mandatory Upstream Redistribution Blockers Before Public Binary Release:**
      - `AGPL-3.0-only` §13 (`lpac`): **Ready locally** — `third_party_sources/lpac-v2.3.0.tar.gz`, `patches/lpac-v2.3.0-h5000m-tls.patch`, and `scripts/build-lpac-aarch64.sh` are self-contained in the repository and must accompany any public or networked binary distribution.
      - `GPL-2.0-only` / `LGPL-2.1-only` (Linux `6.12.103`, ImmortalWrt `v25.12.2`, and 227 pinned APKs including F-021 `musl`/`ucode` patches): **Not yet self-contained for public binary release** — prior to public binary distribution, the publisher must host the Complete Corresponding Source archive (GPL-2.0 §3(a)) or accompany binaries with a valid 3-year written source offer naming a fulfillment contact (GPL-2.0 §3(b)); pointing only to upstream GitHub URLs is insufficient.
