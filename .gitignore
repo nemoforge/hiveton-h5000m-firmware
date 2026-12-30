@@ -1,0 +1,54 @@
+# Build caches, upstream clones, ImageBuilder, and generated outputs
+upstream/
+imagebuilder/
+dist/
+build/
+*.tar.gz
+!third_party_sources/lpac-v2.3.0.tar.gz
+*.tar.zst
+*.tar.xz
+*.bin
+*.img
+*.itb
+*.log
+*.pcap
+*.pcapng
+*.tmp
+
+# Rust & Frontend build artifacts
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Private keys, secrets, credentials, device evidence, and router backups (NEVER COMMIT!)
+.local-private/
+research/
+*.key
+*.pem
+*.p12
+*.priv
+*.secret
+*.h5bk
+keys/private/
+backups/
+evidence/
+*h5000m-backups-private*
+*h5000m_A1_*
+*h5000m_B_A1_*
+*h5000m_A_raw_*
+*.tar.gz.enc
+*.tar.zst.enc
+ssh.txt
+.env
+.env.*
+overlay/etc/h5000m/state/owner_provisioning.json
+*owner_provisioning*.json
+owner_setup_token_*.secret
+
+# Local dev-only pinned router TLS certificate (never committed)
+frontend/.dev-router-cert.pem
